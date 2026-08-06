@@ -37,19 +37,24 @@ class _AppearancePageState extends State<AppearancePage> {
   }
 
   Future<void> _save() async {
-    final now = DateTime.now().millisecondsSinceEpoch;
-    await _dao.upsertProfile({
-      'id': 'default',
-      'name': '',
-      'mode': 'free',
-      'theme': _theme,
-      'code_theme': _codeTheme,
-      'font_size': _fontSize,
-      'created_at': now,
-      'updated_at': now,
-    });
-    if (mounted) {
-      ErrorHandler.showSuccess(context, 'Appearance saved');
+    try {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final existing = await _dao.getProfile('default');
+      await _dao.upsertProfile({
+        'id': 'default',
+        'name': existing?['name'] ?? '',
+        'email': existing?['email'] ?? '',
+        'signature': existing?['signature'] ?? '',
+        'mode': existing?['mode'] ?? 'writer',
+        'theme': _theme,
+        'code_theme': _codeTheme,
+        'font_size': _fontSize,
+        'created_at': existing?['created_at'] ?? now,
+        'updated_at': now,
+      });
+      if (mounted) ErrorHandler.showSuccess(context, 'Appearance saved');
+    } catch (e) {
+      if (mounted) ErrorHandler.showError(context, 'Failed to save: $e');
     }
   }
 
@@ -82,10 +87,25 @@ class _AppearancePageState extends State<AppearancePage> {
           const SizedBox(height: 8),
           Row(
             children: [
-              IconButton(icon: const Icon(Icons.remove), onPressed: _fontSize > 12 ? () => setState(() => _fontSize--) : null),
+              IconButton(icon: const Icon(Icons.remove), onPressed: _fontSize > 8 ? () => setState(() => _fontSize--) : null),
               Text('$_fontSize', style: theme.textTheme.titleLarge),
-              IconButton(icon: const Icon(Icons.add), onPressed: _fontSize < 24 ? () => setState(() => _fontSize++) : null),
+              IconButton(icon: const Icon(Icons.add), onPressed: _fontSize < 48 ? () => setState(() => _fontSize++) : null),
             ],
+          ),
+          const SizedBox(height: 24),
+          Text('Code Theme', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          DropdownButton<String>(
+            value: _codeTheme,
+            isExpanded: true,
+            items: const [
+              DropdownMenuItem(value: 'github-dark', child: Text('GitHub Dark')),
+              DropdownMenuItem(value: 'github-light', child: Text('GitHub Light')),
+              DropdownMenuItem(value: 'monokai', child: Text('Monokai')),
+              DropdownMenuItem(value: 'dracula', child: Text('Dracula')),
+              DropdownMenuItem(value: 'nord', child: Text('Nord')),
+            ],
+            onChanged: (v) => setState(() => _codeTheme = v ?? _codeTheme),
           ),
         ],
       ),

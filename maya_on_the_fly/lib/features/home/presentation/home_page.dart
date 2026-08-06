@@ -42,7 +42,7 @@ class _HomePageState extends State<HomePage> {
           children: [
             _QuickActions(onNewDoc: _createDocument),
             const SizedBox(height: DesignTokens.spaceLg),
-            const SectionHeader(title: 'Recent Documents', action: 'See All'),
+            const SectionHeader(title: 'Recent Documents'),
             const SizedBox(height: DesignTokens.spaceSm),
             if (_loading)
               const Center(child: CircularProgressIndicator())
@@ -62,7 +62,7 @@ class _HomePageState extends State<HomePage> {
               icon: Icons.chat_bubble_outline,
               message: 'No chats yet',
               action: 'Start a conversation',
-              onAction: () {},
+              onAction: () => context.push('/chat/new'),
               compact: true,
             ),
           ],
@@ -82,9 +82,9 @@ class _QuickActions extends StatelessWidget {
       children: [
         _ActionCard(icon: Icons.note_add_outlined, label: 'New Doc', onTap: onNewDoc),
         const SizedBox(width: DesignTokens.spaceSm),
-        const _ActionCard(icon: Icons.add_comment_outlined, label: 'New Chat'),
+        _ActionCard(icon: Icons.add_comment_outlined, label: 'New Chat', onTap: () => context.push('/chat/new')),
         const SizedBox(width: DesignTokens.spaceSm),
-        const _ActionCard(icon: Icons.source_outlined, label: 'Open Repo'),
+        _ActionCard(icon: Icons.source_outlined, label: 'Open Repo', onTap: () => context.push('/git')),
       ],
     );
   }
@@ -140,7 +140,8 @@ class _DocumentTile extends StatelessWidget {
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? action;
-  const SectionHeader({super.key, required this.title, this.action});
+  final VoidCallback? onAction;
+  const SectionHeader({super.key, required this.title, this.action, this.onAction});
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +150,7 @@ class SectionHeader extends StatelessWidget {
       children: [
         Text(title, style: Theme.of(context).textTheme.titleMedium),
         if (action != null)
-          TextButton(onPressed: () {}, child: Text(action!)),
+          TextButton(onPressed: onAction, child: Text(action!)),
       ],
     );
   }

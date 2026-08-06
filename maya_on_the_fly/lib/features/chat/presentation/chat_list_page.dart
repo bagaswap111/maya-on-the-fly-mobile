@@ -12,17 +12,45 @@ class ChatListPage extends StatefulWidget {
 class _ChatListPageState extends State<ChatListPage> {
   final ChatService _chatService = ChatService();
   List<Map<String, dynamic>> _sessions = [];
+  List<Map<String, dynamic>> _filteredSessions = [];
   bool _loading = true;
+  bool _searching = false;
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _loadSessions();
+    _searchController.addListener(_filterSessions);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadSessions() async {
     final sessions = await _chatService.getSessions();
-    if (mounted) setState(() { _sessions = sessions; _loading = false; });
+    if (mounted) {
+      setState(() { _sessions = sessions; _filteredSessions = sessions; _loading = false; });
+    }
+  }
+
+  void _filterSessions() {
+    final query = _searchController.text.toLowerCase();
+    setState(() {
+      _filteredSessions = query.isEmpty
+          ? _sessions
+          : _sessions.where((s) => (s['title'] as String? ?? '').toLowerCase().contains(query)).toList();
+    });
+  }
+
+  void _toggleSearch() {
+    setState(() {
+      _searching = !_searching;
+      if (!_searching) { _searchController.clear(); _filteredSessions = _sessions; }
+    });
   }
 
   Future<void> _newSession() async {
@@ -35,9 +63,11 @@ class _ChatListPageState extends State<ChatListPage> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Chats'),
+        title: _searching
+            ? TextField(controller: _searchController, autofocus: true, decoration: const InputDecoration(hintText: 'Search chats...', border: InputBorder.none))
+            : const Text('Chats'),
         actions: [
-          IconButton(icon: const Icon(Icons.search), onPressed: () {}),
+          IconButton(icon: const Icon(Icons.search), onPressed: _toggleSearch),
           IconButton(icon: const Icon(Icons.add), onPressed: _newSession),
         ],
       ),
@@ -59,9 +89,9 @@ class _ChatListPageState extends State<ChatListPage> {
           : RefreshIndicator(
               onRefresh: _loadSessions,
               child: ListView.builder(
-                itemCount: _sessions.length,
+                itemCount: _filteredSessions.length,
                 itemBuilder: (context, index) {
-                  final session = _sessions[index];
+                  final session = _filteredSessions[index];
                   return ListTile(
                     leading: const CircleAvatar(child: Icon(Icons.chat)),
                     title: Text(session['title'] as String? ?? 'Chat'),

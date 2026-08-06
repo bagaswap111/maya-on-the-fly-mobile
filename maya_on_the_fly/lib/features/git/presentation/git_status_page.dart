@@ -27,10 +27,18 @@ class _GitStatusPageState extends State<GitStatusPage> {
   }
 
   Future<void> _init() async {
-    final appDir = await getApplicationDocumentsDirectory();
-    final repoPath = p.join(appDir.path, 'git_repo');
-    await _git.openOrInit(repoPath);
-    _refresh();
+    try {
+      final appDir = await getApplicationDocumentsDirectory();
+      final repoPath = p.join(appDir.path, 'git_repo');
+      await _git.openOrInit(repoPath);
+      _refresh();
+    } catch (e) {
+      debugPrint('GitStatusPage._init error: $e');
+      if (mounted) {
+        setState(() => _loading = false);
+        ErrorHandler.showError(context, 'Failed to open git repository: $e');
+      }
+    }
   }
 
   void _refresh() {

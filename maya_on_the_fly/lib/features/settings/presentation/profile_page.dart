@@ -15,7 +15,7 @@ class _ProfilePageState extends State<ProfilePage> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _signatureController = TextEditingController();
-  String _mode = 'free';
+  String _mode = 'writer';
   bool _loading = true;
   bool _nameTouched = false;
   bool _emailTouched = false;
@@ -40,7 +40,7 @@ class _ProfilePageState extends State<ProfilePage> {
         _nameController.text = profile['name'] as String? ?? '';
         _emailController.text = profile['email'] as String? ?? '';
         _signatureController.text = profile['signature'] as String? ?? '';
-        _mode = profile['mode'] as String? ?? 'free';
+        _mode = profile['mode'] as String? ?? 'writer';
         _loading = false;
       });
     } else {
@@ -53,18 +53,24 @@ class _ProfilePageState extends State<ProfilePage> {
       setState(() { _nameTouched = true; _emailTouched = true; });
       return;
     }
-    final now = DateTime.now().millisecondsSinceEpoch;
-    await _dao.upsertProfile({
-      'id': _profileId,
-      'name': _nameController.text,
-      'email': _emailController.text,
-      'signature': _signatureController.text,
-      'mode': _mode,
-      'created_at': now,
-      'updated_at': now,
-    });
-    if (mounted) {
-      ErrorHandler.showSuccess(context, 'Profile saved');
+    try {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final existing = await _dao.getProfile(_profileId);
+      await _dao.upsertProfile({
+        'id': _profileId,
+        'name': _nameController.text,
+        'email': _emailController.text,
+        'signature': _signatureController.text,
+        'mode': _mode,
+        'theme': existing?['theme'] ?? 'system',
+        'code_theme': existing?['code_theme'] ?? 'github-dark',
+        'font_size': existing?['font_size'] ?? 16,
+        'created_at': existing?['created_at'] ?? now,
+        'updated_at': now,
+      });
+      if (mounted) ErrorHandler.showSuccess(context, 'Profile saved');
+    } catch (e) {
+      if (mounted) ErrorHandler.showError(context, 'Failed to save: $e');
     }
   }
 
@@ -126,17 +132,23 @@ class _ProfilePageState extends State<ProfilePage> {
           const SizedBox(height: DesignTokens.spaceSm),
           SegmentedButton<String>(
             segments: const [
-              ButtonSegment(value: 'free', label: Text('Free'), icon: Icon(Icons.auto_awesome)),
-              ButtonSegment(value: 'custom', label: Text('Custom'), icon: Icon(Icons.tune)),
+              ButtonSegment(value: 'writer', label: Text('Writer'), icon: Icon(Icons.edit)),
+              ButtonSegment(value: 'developer', label: Text('Developer'), icon: Icon(Icons.code)),
+              ButtonSegment(value: 'researcher', label: Text('Researcher'), icon: Icon(Icons.search)),
+              ButtonSegment(value: 'manager', label: Text('Manager'), icon: Icon(Icons.manage_accounts)),
             ],
             selected: {_mode},
             onSelectionChanged: (v) => setState(() => _mode = v.first),
           ),
           const SizedBox(height: DesignTokens.spaceSm),
           Text(
-            _mode == 'free'
-              ? 'One model handles all tasks automatically'
-              : 'Assign different models per task and agent',
+            _mode == 'writer'
+              ? 'Optimized for document creation and editing'
+              : _mode == 'developer'
+                ? 'Tailored for code and technical writing'
+                : _mode == 'researcher'
+                  ? 'Focused on research and analysis'
+                  : 'Designed for project management and planning',
             style: theme.textTheme.bodySmall?.copyWith(color: DesignTokens.muted),
           ),
         ],

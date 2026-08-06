@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../design/tokens.dart';
 import '../../../utils/error_handler.dart';
 import '../../ai/data/providers/deepseek_provider.dart';
@@ -18,6 +19,7 @@ class _ModelManagerPageState extends State<ModelManagerPage> {
   bool _loading = true;
   bool _showKeyWarning = false;
   bool _keyTouched = false;
+  String _selectedModel = 'deepseek-v4-flash';
 
   bool get _keyValid => _apiKeyController.text.trim().isEmpty || _apiKeyController.text.trim().startsWith('sk-');
   bool get _canSaveKey => _keyValid;
@@ -30,9 +32,11 @@ class _ModelManagerPageState extends State<ModelManagerPage> {
 
   Future<void> _loadKey() async {
     final key = await AppSecureStorage.read('deepseek_api_key');
+    final model = await AppSecureStorage.read('deepseek_selected_model');
     if (mounted) {
       setState(() {
         if (key != null) _apiKeyController.text = key;
+        if (model != null) _selectedModel = model;
         _loading = false;
       });
     }
@@ -49,9 +53,11 @@ class _ModelManagerPageState extends State<ModelManagerPage> {
     } else {
       await AppSecureStorage.write('deepseek_api_key', key);
     }
+    await AppSecureStorage.write('deepseek_selected_model', _selectedModel);
     setState(() { _showKeyWarning = false; _keyTouched = false; });
     if (mounted) {
-      ErrorHandler.showSuccess(context, 'API key saved');
+      ErrorHandler.showSuccess(context, 'Settings saved');
+      context.pop();
     }
   }
 
@@ -126,7 +132,12 @@ class _ModelManagerPageState extends State<ModelManagerPage> {
               leading: const Icon(Icons.memory),
               title: Text(m),
               subtitle: Text(m == 'deepseek-v4-flash' ? 'Primary model (recommended)' : ''),
-              trailing: const Icon(Icons.check_circle, size: 18),
+              trailing: Icon(
+                _selectedModel == m ? Icons.check_circle : Icons.radio_button_unchecked,
+                size: 18,
+                color: _selectedModel == m ? theme.colorScheme.primary : null,
+              ),
+              onTap: () => setState(() => _selectedModel = m),
             ),
           ))),
         ],
