@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../design/tokens.dart';
 import '../data/onboarding_service.dart';
 
@@ -40,12 +41,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   void _finish() async {
     await _service.completeOnboarding();
-    if (mounted) Navigator.of(context).pushReplacementNamed('/');
+    if (mounted) context.go('/');
   }
 
   void _skip() async {
     await _service.completeOnboarding();
-    if (mounted) Navigator.of(context).pushReplacementNamed('/');
+    if (mounted) context.go('/');
   }
 
   IconData _iconFor(String name) {

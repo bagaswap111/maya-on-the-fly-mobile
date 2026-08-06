@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:go_router/go_router.dart';
 import '../../../utils/error_handler.dart';
 import '../../documents/data/document_service.dart';
 
@@ -122,7 +123,7 @@ class _EditorPageState extends State<EditorPage> {
       onPopInvokedWithResult: (didPop, _) async {
         if (!didPop) {
           final shouldPop = await _onWillPop();
-          if (shouldPop && context.mounted) Navigator.of(context).pop();
+          if (shouldPop && context.mounted) context.pop();
         }
       },
       child: Scaffold(

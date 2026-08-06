@@ -127,7 +127,7 @@ class _GitStatusPageState extends State<GitStatusPage> {
       ),
       floatingActionButton: _statusEntries.isNotEmpty
         ? FloatingActionButton.extended(
-            onPressed: () => context.push('/git/:repo/commit'),
+            onPressed: () => context.push('/git/${p.basename(_repoPath)}/commit'),
             icon: const Icon(Icons.commit),
             label: Text('Commit (${_statusEntries.length})'),
           )
