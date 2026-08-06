@@ -179,8 +179,8 @@ class _ChatPageState extends State<ChatPage> {
                 },
               ),
             ListTile(
-              leading: Icon(Icons.delete_outline, color: Colors.red),
-              title: Text('Delete', style: TextStyle(color: Colors.red)),
+              leading: const Icon(Icons.delete_outline, color: Colors.red),
+              title: const Text('Delete', style: TextStyle(color: Colors.red)),
               onTap: () {
                 Navigator.pop(ctx);
                 _confirmDelete(messageId);
@@ -361,9 +361,9 @@ class _ChatPageState extends State<ChatPage> {
               autofocus: true,
               maxLines: 4,
               minLines: 1,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 border: OutlineInputBorder(),
-                contentPadding: const EdgeInsets.all(8),
+                contentPadding: EdgeInsets.all(8),
                 isDense: true,
               ),
               textInputAction: TextInputAction.newline,
