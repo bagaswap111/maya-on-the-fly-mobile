@@ -20,7 +20,7 @@ class AboutPage extends StatelessWidget {
                 const SizedBox(height: DesignTokens.spaceSm),
                 Text('Maya on the Fly', style: theme.textTheme.headlineSmall),
                 const SizedBox(height: DesignTokens.spaceXxs),
-                Text('v1.0.0', style: theme.textTheme.bodyMedium?.copyWith(color: DesignTokens.muted)),
+                Text('v1.0.0', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               ],
             ),
           ),
@@ -52,7 +52,7 @@ class AboutPage extends StatelessWidget {
           Text(
             'AI-assisted document creation with multi-agent chat, '
             'Git version control, and multi-format export.',
-            style: theme.textTheme.bodyMedium?.copyWith(color: DesignTokens.muted),
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
         ],

@@ -114,16 +114,29 @@ class AppTheme {
         foregroundColor: DesignTokens.onDark,
         elevation: 0,
         centerTitle: false,
+        titleTextStyle: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: DesignTokens.titleMd,
+          fontWeight: FontWeight.w400,
+          color: DesignTokens.onDark,
+        ),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: DesignTokens.surfaceDark,
         selectedItemColor: DesignTokens.onDark,
-        unselectedItemColor: DesignTokens.muted,
+        unselectedItemColor: DesignTokens.borderStrong,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
       textTheme: const TextTheme(
+        displayLarge: TextStyle(fontSize: DesignTokens.displayXl, fontWeight: FontWeight.w500, color: DesignTokens.onDark),
+        displayMedium: TextStyle(fontSize: DesignTokens.displayMd, fontWeight: FontWeight.w400, color: DesignTokens.onDark),
+        headlineLarge: TextStyle(fontSize: DesignTokens.titleLg, fontWeight: FontWeight.w400, color: DesignTokens.onDark),
+        headlineMedium: TextStyle(fontSize: DesignTokens.titleMd, fontWeight: FontWeight.w400, color: DesignTokens.onDark),
+        titleMedium: TextStyle(fontSize: DesignTokens.titleSm, fontWeight: FontWeight.w500, color: DesignTokens.onDark),
+        labelLarge: TextStyle(fontSize: DesignTokens.buttonSize, fontWeight: FontWeight.w500, color: DesignTokens.onDark),
         bodyMedium: TextStyle(fontSize: DesignTokens.bodyMd, fontWeight: FontWeight.w400, color: DesignTokens.onDark),
+        bodySmall: TextStyle(fontSize: DesignTokens.caption, fontWeight: FontWeight.w500, color: DesignTokens.borderStrong),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(

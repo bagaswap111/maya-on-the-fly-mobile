@@ -14,12 +14,12 @@ class NotFoundPage extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.question_mark, size: 64, color: DesignTokens.muted.withValues(alpha: 0.5)),
+              Icon(Icons.question_mark, size: 64, color: Theme.of(context).colorScheme.onSurfaceVariant),
               const SizedBox(height: DesignTokens.spaceLg),
               Text('Page Not Found', style: Theme.of(context).textTheme.headlineLarge),
               const SizedBox(height: DesignTokens.spaceSm),
               Text("The page you're looking for doesn't exist.",
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: DesignTokens.muted)),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
               const SizedBox(height: DesignTokens.spaceXl),
               FilledButton.icon(
                 icon: const Icon(Icons.home),

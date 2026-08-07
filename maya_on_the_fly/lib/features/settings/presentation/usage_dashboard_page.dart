@@ -77,7 +77,7 @@ class _UsageDashboardPageState extends State<UsageDashboardPage> {
               Center(
                 child: Padding(
                   padding: const EdgeInsets.all(DesignTokens.spaceLg),
-                  child: Text('No usage records yet. Start chatting to see usage.', style: theme.textTheme.bodyMedium?.copyWith(color: DesignTokens.muted)),
+                  child: Text('No usage records yet. Start chatting to see usage.', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 ),
               )
             else
@@ -114,7 +114,7 @@ class _StatCard extends StatelessWidget {
             Icon(icon, color: color, size: 20),
             const SizedBox(height: DesignTokens.spaceXs),
             Text(value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-            Text(title, style: theme.textTheme.bodySmall?.copyWith(color: DesignTokens.muted)),
+            Text(title, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ],
         ),
       ),

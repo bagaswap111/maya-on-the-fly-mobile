@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme_notifier.dart';
 import '../../../utils/error_handler.dart';
 import '../../settings/data/database/daos/profile_dao.dart';
 
@@ -52,6 +53,7 @@ class _AppearancePageState extends State<AppearancePage> {
         'created_at': existing?['created_at'] ?? now,
         'updated_at': now,
       });
+      await ThemeNotifier.instance.setTheme(_theme);
       if (mounted) ErrorHandler.showSuccess(context, 'Appearance saved');
     } catch (e) {
       if (mounted) ErrorHandler.showError(context, 'Failed to save: $e');

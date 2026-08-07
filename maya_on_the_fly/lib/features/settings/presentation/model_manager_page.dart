@@ -119,7 +119,7 @@ class _ModelManagerPageState extends State<ModelManagerPage> {
                       child: Text('Save your changes', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
                     ),
                   const SizedBox(height: DesignTokens.spaceSm),
-                  Text('Get a free API key at platform.deepseek.com', style: theme.textTheme.bodySmall?.copyWith(color: DesignTokens.muted)),
+                  Text('Get a free API key at platform.deepseek.com', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 ],
               ),
             ),

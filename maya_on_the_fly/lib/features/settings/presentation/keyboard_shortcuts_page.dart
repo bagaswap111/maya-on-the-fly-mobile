@@ -23,7 +23,7 @@ class KeyboardShortcutsPage extends StatelessWidget {
         children: [
           Text(
             'Available when using an external keyboard.',
-            style: theme.textTheme.bodyMedium?.copyWith(color: DesignTokens.muted),
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: DesignTokens.spaceMd),
           Card(

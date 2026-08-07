@@ -19,7 +19,7 @@ class CotProjectListPage extends StatelessWidget {
             const SizedBox(height: DesignTokens.spaceSm),
             Text(
               'Structured reasoning projects with evidence chains.\nComing in a future update.',
-              style: theme.textTheme.bodyMedium?.copyWith(color: DesignTokens.muted),
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
           ],

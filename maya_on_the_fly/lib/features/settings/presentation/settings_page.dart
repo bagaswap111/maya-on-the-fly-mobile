@@ -49,7 +49,7 @@ class _Section extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(DesignTokens.spaceMd, DesignTokens.spaceLg, DesignTokens.spaceMd, DesignTokens.spaceXs),
-          child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: DesignTokens.muted)),
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ),
         ...children,
         const Divider(height: 1),

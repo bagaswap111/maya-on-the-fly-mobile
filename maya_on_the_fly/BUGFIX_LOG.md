@@ -183,3 +183,83 @@ All dates are in **August 2026**.
 | Medium severity (poor UX) | 4 |
 | Low severity (cosmetic, consistency) | 4 |
 | **Total fixes** | **26** |
+
+---
+
+## 2026-08-07 (Theme, Contrast & Toast Fixes)
+
+### 25. Theme System — Theme selection not applied live
+- **File:** `lib/main.dart`, `lib/core/theme_notifier.dart` (new), `lib/features/settings/presentation/appearance_page.dart`
+- **Severity:** Critical — theme changes had no effect
+- **Issue:** `MaterialApp` had hardcoded `ThemeMode.system`. Saved theme in SQLite was never read back. No state management to rebuild the app on theme change.
+- **Fix:** Created `ThemeNotifier extends ChangeNotifier` (singleton) that loads saved theme from `ProfileDao` on startup and notifies listeners on change. Converted `MayaOnTheFlyApp` to `StatefulWidget` with `ListenableBuilder` pattern. Updated `AppearancePage._save()` to call `ThemeNotifier.instance.setTheme()`.
+
+### 26. Dark Mode — Text invisible (incomplete textTheme)
+- **File:** `lib/core/theme.dart:125-127`
+- **Severity:** Critical — all non-bodyMedium text invisible in dark mode
+- **Issue:** Dark theme `textTheme` only defined `bodyMedium` (white text). All other styles (`titleMedium`, `bodySmall`, `headlineSmall`, etc.) fell back to default dark colors — invisible on dark backgrounds.
+- **Fix:** Expanded dark `textTheme` to override all text styles with `DesignTokens.onDark` (white) and `DesignTokens.borderStrong` for muted text. Also added `titleTextStyle` to dark `AppBarTheme` and changed nav bar `unselectedItemColor` from `DesignTokens.muted` to `DesignTokens.borderStrong`.
+
+### 27. ErrorHandler — Dismiss button does nothing
+- **File:** `lib/utils/error_handler.dart:21-25`
+- **Severity:** High — users cannot dismiss error messages
+- **Issue:** `showError()` SnackBar had "Dismiss" action with `onPressed: () {}` (no-op).
+- **Fix:** Changed to `onPressed: () => ScaffoldMessenger.of(context).hideCurrentSnackBar()`.
+
+### 28. ErrorHandler — Success/Info SnackBars have no dismiss option
+- **File:** `lib/utils/error_handler.dart:31-68`
+- **Severity:** Medium
+- **Issue:** `showSuccess()` and `showInfo()` had no `action` property — users must wait 3 seconds for auto-dismiss.
+- **Fix:** Added `SnackBarAction(label: 'Dismiss', ...)` with proper `hideCurrentSnackBar()` to both methods.
+
+### 29. ErrorHandler — `guardAsync()` traps users (no dismiss)
+- **File:** `lib/utils/error_handler.dart:157-187`
+- **Severity:** Critical — user trapped if operation hangs
+- **Issue:** Loading dialog had `barrierDismissible: false` and no close button.
+- **Fix:** Changed to `barDismissible: true`, added Cancel button, wrapped content in `PopScope(canPop: true)`.
+
+### 30. ErrorHandler — Error dialog details container not dark-mode-aware
+- **File:** `lib/utils/error_handler.dart:127-141`
+- **Severity:** Low
+- **Issue:** Used hardcoded `Colors.grey.shade100` / `Colors.grey.shade800` for details container.
+- **Fix:** Replaced with `Theme.of(context).colorScheme.surfaceContainerHighest` and `onSurface`.
+
+### 31. Hardcoded Colors — `DesignTokens.muted` invisible in dark mode
+- **Files:** Multiple (settings_page, profile_page, about_page, model_manager_page, keyboard_shortcuts_page, usage_dashboard_page, home_page, cot pages, not_found_page)
+- **Severity:** High — text invisible in dark mode
+- **Issue:** `DesignTokens.muted` (#41454D, dark gray) used directly on text/icons renders on dark background (~1.76:1 contrast ratio, fails WCAG AA).
+- **Fix:** Replaced all `DesignTokens.muted` with `theme.colorScheme.onSurfaceVariant` (theme-aware, adapts to light/dark).
+
+### 32. Hardcoded Colors — `Colors.red` for delete actions
+- **Files:** `chat_page.dart:182-183`, `git_repo_list_page.dart:112`
+- **Severity:** Medium — poor contrast in light mode (~3:1, fails WCAG AA)
+- **Issue:** `Colors.red` (#F44336) used for delete text.
+- **Fix:** Replaced with `Theme.of(context).colorScheme.error` (theme-aware).
+
+### 33. Hardcoded Colors — `Colors.grey` for subtitle text
+- **File:** `git_repo_list_page.dart:98`
+- **Severity:** Medium — poor contrast (~2.15:1)
+- **Issue:** `Colors.grey` (#9E9E9E) used for subtitle.
+- **Fix:** Replaced with `Theme.of(context).colorScheme.onSurfaceVariant`.
+
+### 34. Hardcoded Colors — `withValues(alpha:)` reducing contrast
+- **Files:** `chat_list_page.dart:81-83`, `git_repo_list_page.dart:170`, `git_commit_page.dart:118`
+- **Severity:** Medium — alpha-reduced text fails WCAG AA
+- **Issue:** `theme.colorScheme.onSurface.withValues(alpha: 0.3/0.5)` produces very low contrast.
+- **Fix:** Replaced with `theme.colorScheme.onSurfaceVariant` (dedicated muted color from theme).
+
+### 35. Hardcoded Colors — `Colors.green.shade50` card background
+- **File:** `git_repo_list_page.dart:156`
+- **Severity:** Low — doesn't adapt to dark mode
+- **Issue:** Hardcoded light green background for GitHub connected card.
+- **Fix:** Replaced with `theme.colorScheme.primaryContainer` (theme-aware).
+
+### 36. Hardcoded Colors — `Colors.green`/`Colors.grey` for login icon
+- **File:** `git_repo_list_page.dart:158`
+- **Severity:** Low
+- **Issue:** Hardcoded colors for GitHub connected icon.
+- **Fix:** Replaced with `theme.colorScheme.primary` and `theme.colorScheme.onSurfaceVariant`.
+
+---
+
+| **Total fixes (cumulative)** | **36** |

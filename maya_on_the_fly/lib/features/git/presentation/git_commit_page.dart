@@ -115,7 +115,7 @@ class _GitCommitPageState extends State<GitCommitPage> {
           const SizedBox(height: 16),
           Text(
             'All changes will be staged before committing.',
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
               ],
             ),

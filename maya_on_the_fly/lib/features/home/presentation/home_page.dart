@@ -171,9 +171,9 @@ class _EmptyState extends StatelessWidget {
         padding: EdgeInsets.all(compact ? DesignTokens.spaceMd : DesignTokens.spaceXl),
         child: Column(
           children: [
-            Icon(icon, size: 48, color: DesignTokens.muted.withValues(alpha: 0.5)),
+            Icon(icon, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: DesignTokens.spaceSm),
-            Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: DesignTokens.muted)),
+            Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
             const SizedBox(height: DesignTokens.spaceSm),
             TextButton(onPressed: onAction, child: Text(action)),
           ],

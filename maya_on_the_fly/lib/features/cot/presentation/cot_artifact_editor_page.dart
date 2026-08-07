@@ -19,7 +19,7 @@ class CotArtifactEditorPage extends StatelessWidget {
             const SizedBox(height: DesignTokens.spaceSm),
             Text(
               'Edit Chain of Truth artifacts.\nComing in a future update.',
-              style: theme.textTheme.bodyMedium?.copyWith(color: DesignTokens.muted),
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
           ],

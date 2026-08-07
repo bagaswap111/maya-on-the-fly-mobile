@@ -95,7 +95,7 @@ class _GitRepoListPageState extends State<GitRepoListPage> {
             const SizedBox(height: 8),
             Text(
               'Create a token at github.com/settings/tokens',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -109,7 +109,7 @@ class _GitRepoListPageState extends State<GitRepoListPage> {
                 await _checkPat();
                 messenger.showSnackBar(const SnackBar(content: Text('GitHub disconnected')));
               },
-              child: const Text('Disconnect', style: TextStyle(color: Colors.red)),
+              child: Text('Disconnect', style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           TextButton(
@@ -153,9 +153,9 @@ class _GitRepoListPageState extends State<GitRepoListPage> {
         children: [
           Card(
             margin: const EdgeInsets.all(12),
-            color: _hasPat ? Colors.green.shade50 : theme.colorScheme.surfaceContainerHighest,
+            color: _hasPat ? theme.colorScheme.primaryContainer : theme.colorScheme.surfaceContainerHighest,
             child: ListTile(
-              leading: Icon(Icons.login, color: _hasPat ? Colors.green : Colors.grey),
+              leading: Icon(Icons.login, color: _hasPat ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant),
               title: Text(_hasPat ? 'GitHub Connected' : 'Connect GitHub'),
               subtitle: Text(_hasPat ? 'Personal Access Token saved' : 'Sign in to push/pull from GitHub'),
               trailing: TextButton(onPressed: _showGitHubPatDialog, child: Text(_hasPat ? 'Manage' : 'Connect')),
@@ -167,7 +167,7 @@ class _GitRepoListPageState extends State<GitRepoListPage> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.cloud_off, size: 48, color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
+                      Icon(Icons.cloud_off, size: 48, color: theme.colorScheme.onSurfaceVariant),
                       const SizedBox(height: 12),
                       Text('No remotes configured', style: theme.textTheme.bodyMedium),
                       const SizedBox(height: 8),

@@ -149,7 +149,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 : _mode == 'researcher'
                   ? 'Focused on research and analysis'
                   : 'Designed for project management and planning',
-            style: theme.textTheme.bodySmall?.copyWith(color: DesignTokens.muted),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],
       ),
