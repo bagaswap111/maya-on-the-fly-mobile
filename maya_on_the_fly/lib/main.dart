@@ -4,10 +4,12 @@ import 'core/router.dart';
 import 'core/theme.dart';
 import 'core/theme_notifier.dart';
 import 'features/settings/data/database/app_database.dart';
+import 'utils/secure_storage.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppDatabase.instance.initialize();
+  await AppSecureStorage.migrateKeys();
   await ThemeNotifier.instance.load();
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,

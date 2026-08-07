@@ -47,4 +47,11 @@ class DocumentService {
   Future<void> pinDocument(String id, bool pinned) async {
     await _dao.update(id, {'is_pinned': pinned ? 1 : 0});
   }
+
+  Future<void> renameDocument(String id, String title) async {
+    await _dao.update(id, {
+      'title': title,
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    });
+  }
 }

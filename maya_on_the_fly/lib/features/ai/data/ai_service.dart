@@ -1,12 +1,20 @@
 import 'package:uuid/uuid.dart';
 import 'providers/ai_provider.dart';
 import 'providers/deepseek_provider.dart';
+import 'providers/openai_provider.dart';
+import 'providers/anthropic_provider.dart';
+import 'providers/custom_provider.dart';
 import '../../chat/data/chat_service.dart';
 
 const _uuid = Uuid();
 
 class AiService {
-  final List<AiProvider> _providers = [DeepSeekProvider()];
+  final List<AiProvider> _providers = [
+    DeepSeekProvider(),
+    OpenAiProvider(),
+    AnthropicProvider(),
+    CustomProvider(),
+  ];
   final ChatService _chatService = ChatService();
 
   AiProvider? getProvider(String id) {
@@ -96,6 +104,24 @@ class AiService {
   double _estimateCost(String providerId, String model, int inputTokens, int outputTokens) {
     if (providerId == 'deepseek' && model == 'deepseek-v4-flash') {
       return (inputTokens / 1000000 * 0.14) + (outputTokens / 1000000 * 0.28);
+    }
+    if (providerId == 'openai' && model == 'gpt-4o') {
+      return (inputTokens / 1000000 * 2.50) + (outputTokens / 1000000 * 10.00);
+    }
+    if (providerId == 'openai' && model == 'gpt-4o-mini') {
+      return (inputTokens / 1000000 * 0.15) + (outputTokens / 1000000 * 0.60);
+    }
+    if (providerId == 'openai' && (model == 'o1-preview' || model == 'o1-mini')) {
+      return (inputTokens / 1000000 * 15.00) + (outputTokens / 1000000 * 60.00);
+    }
+    if (providerId == 'anthropic' && model == 'claude-3-5-sonnet-20241022') {
+      return (inputTokens / 1000000 * 3.00) + (outputTokens / 1000000 * 15.00);
+    }
+    if (providerId == 'anthropic' && model == 'claude-3-opus-20240229') {
+      return (inputTokens / 1000000 * 15.00) + (outputTokens / 1000000 * 75.00);
+    }
+    if (providerId == 'anthropic' && model == 'claude-3-haiku-20240307') {
+      return (inputTokens / 1000000 * 0.25) + (outputTokens / 1000000 * 1.25);
     }
     return 0;
   }

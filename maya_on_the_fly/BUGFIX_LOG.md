@@ -283,3 +283,62 @@ All dates are in **August 2026**.
 ---
 
 | **Total fixes (cumulative)** | **38** |
+
+---
+
+## 2026-08-07 — v2: Multi-Provider AI Support
+
+### 39. New Provider: OpenAI
+- **File:** `lib/features/ai/data/providers/openai_provider.dart` (new)
+- **Added:** Full OpenAI API integration with models: gpt-4o, gpt-4o-mini, o1-preview, o1-mini. Supports streaming and non-streaming completions. Uses `Bearer` auth header. Storage key: `api_key_openai`.
+
+### 40. New Provider: Anthropic
+- **File:** `lib/features/ai/data/providers/anthropic_provider.dart` (new)
+- **Added:** Full Anthropic Claude API integration with models: claude-3-5-sonnet, claude-3-opus, claude-3-haiku. Uses `x-api-key` header + `anthropic-version: 2023-06-01`. Handles Anthropic's separate `system` field and `content_block_delta` streaming format. Storage key: `api_key_anthropic`.
+
+### 41. New Provider: Custom (OpenAI-compatible)
+- **File:** `lib/features/ai/data/providers/custom_provider.dart` (new)
+- **Added:** Configurable OpenAI-compatible provider. User defines base URL and model list. Supports optional API key. Storage keys: `custom_api_url`, `custom_models`, `api_key_custom`.
+
+### 42. AiService — Multi-provider registration
+- **File:** `lib/features/ai/data/ai_service.dart`
+- **Changed:** `_providers` list now registers all 4 providers. Added cost estimation for OpenAI and Anthropic models.
+
+### 43. DeepSeek storage key standardization
+- **File:** `lib/features/ai/data/providers/deepseek_provider.dart:20-22`
+- **Changed:** Storage key from hardcoded `'deepseek_api_key'` to `AppSecureStorage.getApiKey('deepseek')` (=`'api_key_deepseek'`). Consistent with all other providers.
+
+### 44. Key migration
+- **File:** `lib/utils/secure_storage.dart`, `lib/main.dart`
+- **Added:** `migrateKeys()` method reads old `'deepseek_api_key'` and writes to `'api_key_deepseek'` format. Called at app startup before UI loads.
+
+### 45. Model Manager — Multi-provider UI
+- **File:** `lib/features/settings/presentation/model_manager_page.dart` (rewrite)
+- **Added:** TabBar with 4 providers (DeepSeek, OpenAI, Anthropic, Custom). Per-provider API key input with validation. Per-provider model selection. Custom provider URL + models fields. Connected status indicator.
+
+### 46. Agent Engine — Dynamic provider selection
+- **File:** `lib/features/agent/data/engine/agent_engine.dart`
+- **Changed:** Removed hardcoded `_defaultProvider`/`_defaultModel`. Now reads user's selection from secure storage. `processMessageStream` accepts optional `providerId` and `model` parameters.
+
+### 47. Chat Page — Provider selector
+- **File:** `lib/features/chat/presentation/chat_page.dart`
+- **Added:** Provider dropdown in AppBar (tap to select). Per-session provider selection persisted to storage. Shows current provider name in header. Streaming calls use selected provider.
+
+---
+
+| **Total fixes (cumulative)** | **47** |
+| **New providers** | **3** (OpenAI, Anthropic, Custom) |
+
+---
+
+## 2026-08-07 — Document Rename Feature
+
+### 48. Document titles — cannot be renamed
+- **Files:** `lib/features/home/presentation/home_page.dart`, `lib/features/documents/data/document_service.dart`
+- **Severity:** Medium — missing basic functionality
+- **Issue:** Document titles were fixed at creation time with no way to rename them.
+- **Fix:** Added `renameDocument()` method to `DocumentService`. Added popup menu (⋮) on document tiles with "Rename" option that opens an editable dialog. List auto-refreshes after rename.
+
+---
+
+| **Total fixes (cumulative)** | **48** |

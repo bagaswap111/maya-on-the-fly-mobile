@@ -18,7 +18,7 @@ class DeepSeekProvider extends AiProvider {
   String? _apiKey;
 
   Future<String?> get apiKey async {
-    _apiKey ??= await AppSecureStorage.read('deepseek_api_key');
+    _apiKey ??= await AppSecureStorage.getApiKey(id);
     return _apiKey;
   }
 

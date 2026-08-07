@@ -28,4 +28,13 @@ class AppSecureStorage {
   // GitHub PAT
   static Future<void> saveGitHubPat(String pat) => write('github_pat', pat);
   static Future<String?> getGitHubPat() => read('github_pat');
+
+  // Migrate old DeepSeek key format to new generic format
+  static Future<void> migrateKeys() async {
+    final oldKey = await read('deepseek_api_key');
+    if (oldKey != null && oldKey.isNotEmpty) {
+      await saveApiKey('deepseek', oldKey);
+      await delete('deepseek_api_key');
+    }
+  }
 }

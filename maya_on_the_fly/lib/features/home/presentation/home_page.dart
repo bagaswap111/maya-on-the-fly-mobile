@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../design/tokens.dart';
+import '../../../utils/error_handler.dart';
 import '../../documents/data/document_service.dart';
 
 class HomePage extends StatefulWidget {
@@ -54,7 +55,7 @@ class _HomePageState extends State<HomePage> {
                 onAction: _createDocument,
               )
             else
-              ..._documents.map((doc) => _DocumentTile(doc: doc)),
+               ..._documents.map((doc) => _DocumentTile(doc: doc, onRenamed: _loadDocuments)),
             const SizedBox(height: DesignTokens.spaceLg),
             const SectionHeader(title: 'Recent Chats'),
             const SizedBox(height: DesignTokens.spaceSm),
@@ -121,7 +122,8 @@ class _ActionCard extends StatelessWidget {
 
 class _DocumentTile extends StatelessWidget {
   final Map<String, dynamic> doc;
-  const _DocumentTile({required this.doc});
+  final VoidCallback onRenamed;
+  const _DocumentTile({required this.doc, required this.onRenamed});
 
   @override
   Widget build(BuildContext context) {
@@ -130,8 +132,56 @@ class _DocumentTile extends StatelessWidget {
       child: ListTile(
         title: Text(doc['title'] as String? ?? 'Untitled'),
         subtitle: Text(doc['content_preview'] as String? ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
-        trailing: Text('${doc['word_count'] ?? 0}w', style: Theme.of(context).textTheme.bodySmall),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('${doc['word_count'] ?? 0}w', style: Theme.of(context).textTheme.bodySmall),
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert, size: 18),
+              onSelected: (value) {
+                if (value == 'rename') _showRenameDialog(context);
+              },
+              itemBuilder: (ctx) => [
+                const PopupMenuItem(value: 'rename', child: Row(
+                  children: [Icon(Icons.edit, size: 18), SizedBox(width: 8), Text('Rename')],
+                )),
+              ],
+            ),
+          ],
+        ),
         onTap: () => context.push('/doc/${doc['id']}'),
+      ),
+    );
+  }
+
+  void _showRenameDialog(BuildContext context) {
+    final controller = TextEditingController(text: doc['title'] as String? ?? '');
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Rename Document'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Title', border: OutlineInputBorder()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () async {
+              final title = controller.text.trim();
+              if (title.isNotEmpty) {
+                await DocumentService().renameDocument(doc['id'] as String, title);
+                if (context.mounted) {
+                  Navigator.pop(ctx);
+                  onRenamed();
+                  ErrorHandler.showSuccess(context, 'Document renamed');
+                }
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
       ),
     );
   }

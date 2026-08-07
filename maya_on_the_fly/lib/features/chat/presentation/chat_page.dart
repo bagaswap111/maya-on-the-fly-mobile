@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../utils/error_handler.dart';
+import '../../../utils/secure_storage.dart';
 import '../../agent/data/engine/agent_engine.dart';
 import '../data/chat_service.dart';
 
@@ -25,16 +26,68 @@ class _ChatPageState extends State<ChatPage> {
   List<Map<String, dynamic>> _messages = [];
   String? _sessionId;
   String? _agentId;
+  String _activeProvider = 'deepseek';
+  String _activeModel = 'deepseek-v4-flash';
   bool _loading = true;
   bool _sending = false;
   String? _editingMessageId;
   bool _editSaving = false;
 
+  static const _providers = [
+    {'id': 'deepseek', 'name': 'DeepSeek'},
+    {'id': 'openai', 'name': 'OpenAI'},
+    {'id': 'anthropic', 'name': 'Anthropic'},
+    {'id': 'custom', 'name': 'Custom'},
+  ];
+
   @override
   void initState() {
     super.initState();
     _agentId = widget.agentId;
+    _loadActiveProvider();
     _initSession();
+  }
+
+  Future<void> _loadActiveProvider() async {
+    final provider = await AppSecureStorage.read('active_provider');
+    final model = await AppSecureStorage.read('${provider ?? 'deepseek'}_selected_model');
+    if (mounted) {
+      setState(() {
+        _activeProvider = provider ?? 'deepseek';
+        _activeModel = model ?? 'deepseek-v4-flash';
+      });
+    }
+  }
+
+  Future<void> _selectProvider() async {
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Select AI Provider'),
+        children: _providers.map((p) => SimpleDialogOption(
+          onPressed: () => Navigator.pop(ctx, p['id']),
+          child: Row(
+            children: [
+              Icon(
+                _activeProvider == p['id'] ? Icons.check_circle : Icons.radio_button_unchecked,
+                size: 20,
+                color: _activeProvider == p['id'] ? Theme.of(context).colorScheme.primary : null,
+              ),
+              const SizedBox(width: 12),
+              Text(p['name']!),
+            ],
+          ),
+        )).toList(),
+      ),
+    );
+    if (selected != null && selected != _activeProvider) {
+      final model = await AppSecureStorage.read('${selected}_selected_model');
+      await AppSecureStorage.write('active_provider', selected);
+      setState(() {
+        _activeProvider = selected;
+        _activeModel = model ?? '';
+      });
+    }
   }
 
   Future<void> _initSession() async {
@@ -88,6 +141,8 @@ class _ChatPageState extends State<ChatPage> {
         agentId: _agentId,
         history: history.sublist(0, history.length - 1),
         sessionId: _sessionId,
+        providerId: _activeProvider,
+        model: _activeModel,
       ).listen((chunk) {
         fullResponse += chunk;
         _updateAssistantMessage(fullResponse);
@@ -254,7 +309,18 @@ class _ChatPageState extends State<ChatPage> {
 
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Chat')),
+      appBar: AppBar(
+        title: GestureDetector(
+          onTap: _selectProvider,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Chat — ${_activeProvider.toUpperCase()}', style: theme.textTheme.titleMedium),
+              const Icon(Icons.arrow_drop_down, size: 20),
+            ],
+          ),
+        ),
+      ),
       body: Column(
         children: [
           Expanded(

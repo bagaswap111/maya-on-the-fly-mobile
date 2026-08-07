@@ -4,6 +4,7 @@ import '../tools/tool_registry.dart';
 import '../agents/agent.dart';
 import '../agents/agent_registry.dart';
 import '../../../ai/data/ai_service.dart';
+import '../../../../utils/secure_storage.dart';
 
 
 class AgentTurn {
@@ -29,12 +30,20 @@ class AgentEngine {
   final ToolRegistry _toolRegistry = ToolRegistry.instance;
   final AgentRegistry _agentRegistry = AgentRegistry.instance;
 
-  static const _defaultProvider = 'deepseek';
-  static const _defaultModel = 'deepseek-v4-flash';
-
   AgentEngine() {
     _toolRegistry.init();
     _agentRegistry.init();
+  }
+
+  Future<String> _getActiveProvider() async {
+    final provider = await AppSecureStorage.read('active_provider');
+    return provider ?? 'deepseek';
+  }
+
+  Future<String> _getActiveModel() async {
+    final providerId = await _getActiveProvider();
+    final model = await AppSecureStorage.read('${providerId}_selected_model');
+    return model ?? 'deepseek-v4-flash';
   }
 
   Agent? _selectAgent(String? agentId, String userMessage) {
@@ -83,6 +92,8 @@ class AgentEngine {
     List<Map<String, String>>? history,
     String? sessionId,
     String? documentId,
+    String? providerId,
+    String? model,
   }) async* {
     final agent = _selectAgent(agentId, message);
     final toolContext = agent != null ? _buildToolContext(agent) : '';
@@ -94,7 +105,7 @@ class AgentEngine {
       {'role': 'user', 'content': message},
     ];
 
-    yield* _executeLoopStream(messages, sessionId: sessionId, documentId: documentId);
+    yield* _executeLoopStream(messages, sessionId: sessionId, documentId: documentId, providerId: providerId, model: model);
   }
 
   String _buildToolContext(Agent agent) {
@@ -121,11 +132,16 @@ class AgentEngine {
     String? sessionId,
     String? documentId,
     int maxTurns = 5,
+    String? providerId,
+    String? model,
   }) async {
+    final activeProvider = providerId ?? await _getActiveProvider();
+    final activeModel = model ?? await _getActiveModel();
+
     for (var turn = 0; turn < maxTurns; turn++) {
       final result = await _aiService.complete(
-        providerId: _defaultProvider,
-        model: _defaultModel,
+        providerId: activeProvider,
+        model: activeModel,
         messages: messages,
         sessionId: sessionId,
         documentId: documentId,
@@ -151,13 +167,18 @@ class AgentEngine {
     String? sessionId,
     String? documentId,
     int maxTurns = 5,
+    String? providerId,
+    String? model,
   }) async* {
+    final activeProvider = providerId ?? await _getActiveProvider();
+    final activeModel = model ?? await _getActiveModel();
+
     for (var turn = 0; turn < maxTurns; turn++) {
       final buffer = StringBuffer();
 
       await for (final chunk in _aiService.completeStream(
-        providerId: _defaultProvider,
-        model: _defaultModel,
+        providerId: activeProvider,
+        model: activeModel,
         messages: messages,
         sessionId: sessionId,
         documentId: documentId,
