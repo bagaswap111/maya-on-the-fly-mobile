@@ -54,7 +54,19 @@ class _AppearancePageState extends State<AppearancePage> {
         'updated_at': now,
       });
       await ThemeNotifier.instance.setTheme(_theme);
-      if (mounted) ErrorHandler.showSuccess(context, 'Appearance saved');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Appearance saved'),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 2),
+            action: SnackBarAction(
+              label: 'OK',
+              onPressed: () => ScaffoldMessenger.of(context).hideCurrentSnackBar(),
+            ),
+          ),
+        );
+      }
     } catch (e) {
       if (mounted) ErrorHandler.showError(context, 'Failed to save: $e');
     }

@@ -263,3 +263,23 @@ All dates are in **August 2026**.
 ---
 
 | **Total fixes (cumulative)** | **36** |
+
+---
+
+## 2026-08-07 (Chat Bubble Contrast & Toast Fixes)
+
+### 37. Chat Bubbles — text unreadable in dark/light themes
+- **File:** `lib/features/chat/presentation/chat_page.dart:280-297`
+- **Severity:** High — core feature unusable
+- **Issue:** Chat bubbles used `primaryContainer`/`surfaceContainerHighest` backgrounds but text used default `bodyMedium` color. In dark mode, `bodyMedium` text color doesn't match `primaryContainer`'s intended `onPrimaryContainer` color, causing poor contrast.
+- **Fix:** Applied explicit text color: `theme.colorScheme.onPrimaryContainer` for user bubbles and `theme.colorScheme.onSurface` for assistant bubbles, ensuring WCAG AA compliance in both themes.
+
+### 38. Appearance Page — toast disappears during theme change / not closeable
+- **File:** `lib/features/settings/presentation/appearance_page.dart:56-69`
+- **Severity:** Medium
+- **Issue:** Used `ErrorHandler.showSuccess()` during theme change. The SnackBar was lost when the widget tree rebuilt due to `ThemeNotifier` triggering a full app rebuild. Users had no way to dismiss it.
+- **Fix:** Replaced with direct `ScaffoldMessenger.of(context).showSnackBar()` called AFTER `ThemeNotifier.instance.setTheme()` completes. Added explicit "OK" action button that calls `hideCurrentSnackBar()`. Uses `SnackBarBehavior.floating` for better visibility.
+
+---
+
+| **Total fixes (cumulative)** | **38** |

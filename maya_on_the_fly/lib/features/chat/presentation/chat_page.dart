@@ -290,7 +290,9 @@ class _ChatPageState extends State<ChatPage> {
                       constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.8),
                       child: Text(
                         content,
-                        style: theme.textTheme.bodyMedium,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: isUser ? theme.colorScheme.onPrimaryContainer : theme.colorScheme.onSurface,
+                        ),
                       ),
                     ),
                   ),
